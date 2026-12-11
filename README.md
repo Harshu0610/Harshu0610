@@ -2,9 +2,7 @@
 
 <p align="center"><img src="./profile/cards/01-header.svg" width="100%" alt="Harshithaa N — full-stack developer"/></p>
 
-<p align="center"><img src="https://komarev.com/ghpvc/?username=Harshu0610&label=PROFILE%20VIEWS&color=c084fc&style=flat-square" alt="profile views"/></p>
-
-<p align="center"><img src="./profile/cards/02-about.svg" width="100%" alt="About me, written as code"/></p>
+<p align="center"><img src="./profile/cards/02-about.svg" width="100%" alt="About me — a quick chat"/></p>
 
 <p align="center"><img src="./profile/cards/03-stack.svg" width="100%" alt="Tech stack"/></p>
 
@@ -16,9 +14,9 @@
 
 <p align="center"><img src="./profile/cards/07-activity.svg" width="100%" alt="Activity over the last 60 days"/></p>
 
-<p align="center"><a href="https://github.com/Harshu0610/sentinel-reverse-proxy"><img src="./profile/cards/11-project-1.svg" width="49%" alt="sentinel-reverse-proxy"/></a> <a href="https://github.com/Harshu0610/skylark-assignment"><img src="./profile/cards/11-project-2.svg" width="49%" alt="skylark-assignment"/></a></p>
+<p align="center"><a href="https://github.com/Harshu0610/sentinel-reverse-proxy"><img src="./profile/cards/11-project-1.svg" width="49%" alt="sentinel-reverse-proxy"/></a> <a href="https://github.com/Harshu0610/DriverDrowsinessDetection"><img src="./profile/cards/11-project-2.svg" width="49%" alt="DriverDrowsinessDetection"/></a></p>
 
-<p align="center"><a href="https://github.com/Harshu0610/skylark-monday-bi-agent"><img src="./profile/cards/11-project-3.svg" width="49%" alt="skylark-monday-bi-agent"/></a> <a href="https://github.com/Harshu0610/reverse_proxy_nginx"><img src="./profile/cards/11-project-4.svg" width="49%" alt="reverse_proxy_nginx"/></a></p>
+<p align="center"><a href="https://github.com/Harshu0610/skylark-monday-bi-agent"><img src="./profile/cards/11-project-3.svg" width="49%" alt="skylark-monday-bi-agent"/></a> <a href="https://github.com/Harshu0610/Intelligent_Traffic_Management"><img src="./profile/cards/11-project-4.svg" width="49%" alt="Intelligent_Traffic_Management"/></a></p>
 
 <p align="center"><a href="mailto:nharshithaa38@gmail.com"><img src="./profile/cards/12-contact-1.svg" width="32%" alt="Email"/></a></p>
 
