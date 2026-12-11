@@ -8,6 +8,7 @@ Standard library only, so the workflow needs no `pip install`.
 
 Edit profile/config.json to change any text; this file only draws.
 """
+import base64
 import datetime as dt
 import json
 import os
@@ -151,7 +152,7 @@ query($login: String!) {
     followers { totalCount }
     pullRequests { totalCount }
     issues { totalCount }
-    repositories(ownerAffiliations: OWNER, isFork: false, first: 100,
+    repositories(ownerAffiliations: OWNER, first: 100,
                  orderBy: {field: UPDATED_AT, direction: DESC}) {
       totalCount
       nodes {
@@ -229,7 +230,8 @@ def fetch(login, token):
     repos = u["repositories"]
     sizes, colors = {}, {}
     skip = set(CFG.get("exclude_languages", []))
-    for node in repos["nodes"]:
+    own = [n for n in repos["nodes"] if not n["isFork"]]  # forks are other people's code
+    for node in own:
         for edge in node["languages"]["edges"]:
             name = edge["node"]["name"]
             if name in skip:
@@ -245,7 +247,7 @@ def fetch(login, token):
                   for x in w["contributionDays"]] for w in cc["contributionCalendar"]["weeks"]]
         total = cc["contributionCalendar"]["totalContributions"]
     return {
-        "stars": sum(n["stargazerCount"] for n in repos["nodes"]),
+        "stars": sum(n["stargazerCount"] for n in own),
         "prs": u["pullRequests"]["totalCount"],
         "issues": u["issues"]["totalCount"],
         "repos": repos["totalCount"],
@@ -258,20 +260,29 @@ def fetch(login, token):
 
 
 def pick_projects(pinned, owned):
-    """Pinned repos first; if fewer than project_count, top up with recently pushed own repos."""
+    """Repos named in config "featured" first, then pinned repos, then recently pushed own repos."""
     want = CFG.get("project_count", 4)
-    chosen = [r for r in pinned if r]
+    by_name = {r["name"].lower(): r for r in owned}
+    chosen = []
+    for name in CFG.get("featured", []):
+        r = by_name.get(name.lower())
+        if r is None:
+            print(f"warning: featured repo {name!r} not found", file=sys.stderr)
+        elif r not in chosen:
+            chosen.append(r)
+    chosen += [r for r in pinned if r and r["name"] not in {c["name"] for c in chosen}]
     names = {r["name"] for r in chosen}
-    rest = sorted((r for r in owned if not r["isArchived"] and r["name"] != CFG["login"]
-                   and r["name"] not in names), key=lambda r: r["pushedAt"] or "", reverse=True)
+    rest = sorted((r for r in owned if not r["isArchived"] and not r["isFork"]
+                   and r["name"] != CFG["login"] and r["name"] not in names),
+                  key=lambda r: r["pushedAt"] or "", reverse=True)
     chosen += rest[:max(0, want - len(chosen))]
-    notes = CFG.get("project_fallback_desc", {})
+    notes = CFG.get("project_desc", {})
     out = []
     for r in chosen[:want]:
         lang = r["primaryLanguage"] or {}
         out.append({
             "name": r["name"],
-            "desc": (r["description"] or notes.get(r["name"])
+            "desc": (notes.get(r["name"]) or r["description"]
                      or "No description yet — add one in the repo's About settings."),
             "url": r["url"],
             "stars": r["stargazerCount"], "forks": r["forkCount"], "fork": r["isFork"],
@@ -316,12 +327,12 @@ def demo():
     colors = {"JavaScript": "#f1e05a", "Python": "#3572A5", "C#": "#178600",
               "HTML": "#e34c26", "CSS": "#663399", "TypeScript": "#3178c6"}
     projects = [
-        {"name": "DriverDrowsinessDetection", "desc": CFG["project_fallback_desc"]["DriverDrowsinessDetection"],
+        {"name": "DriverDrowsinessDetection", "desc": CFG["project_desc"]["DriverDrowsinessDetection"],
          "url": "#", "stars": 3, "forks": 1, "fork": False, "lang": "Jupyter Notebook",
          "lang_color": "#DA5B0B", "tags": ["opencv", "cnn", "deep-learning"]},
         {"name": "sentinel-reverse-proxy", "desc": "", "url": "#", "stars": 0, "forks": 0, "fork": False,
          "lang": "JavaScript", "lang_color": "#f1e05a", "tags": []},
-        {"name": "Intelligent_Traffic_Management", "desc": CFG["project_fallback_desc"]["Intelligent_Traffic_Management"],
+        {"name": "Intelligent_Traffic_Management", "desc": CFG["project_desc"]["Intelligent_Traffic_Management"],
          "url": "#", "stars": 1, "forks": 0, "fork": True, "lang": None, "lang_color": T["muted"],
          "tags": ["mern", "jenkins"]},
         {"name": "skylark-monday-bi-agent", "desc": "", "url": "#", "stars": 0, "forks": 0, "fork": False,
@@ -403,48 +414,88 @@ def c_header():
     return card(W, H, f'{CFG["name"]} — {CFG["roles"][0]}', "".join(b), css, defs)
 
 
-def c_about():
-    a = CFG["about"]
-    P = {"kw": T["a3"], "var": T["a2"], "key": T["a1"], "str": T["a4"], "p": T["muted"], "c": T["dim"]}
+def fetch_avatar(login):
+    """Current GitHub avatar as a data URI (an SVG shown on GitHub may not load outside images)."""
+    try:
+        req = urllib.request.Request(f"https://github.com/{login}.png?size=96",
+                                     headers={"User-Agent": "profile-cards"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            kind = r.headers.get_content_type() or "image/png"
+            return f"data:{kind};base64," + base64.b64encode(r.read()).decode()
+    except Exception as err:
+        print(f"warning: could not fetch avatar ({err}); using the monogram", file=sys.stderr)
+        return None
 
-    def tok(kind, s):
-        return f'<tspan style="fill:{P[kind]}">{e(s)}</tspan>'
 
-    keyw = max(len(k) for k, _ in a["fields"]) + 1
-    lines = [[tok("c", a["comment"])], [tok("kw", "const "), tok("var", a["var"]), tok("p", " = {")]]
-    for key, val in a["fields"]:
-        lead = [tok("p", "  "), tok("key", key), tok("p", ":" + " " * (keyw - len(key)))]
-        if isinstance(val, str):
-            lines.append(lead + [tok("str", f'"{val}"'), tok("p", ",")])
-            continue
-        inline = ", ".join(f'"{v}"' for v in val)
-        if len(inline) + keyw + 6 <= 78:
-            parts = [tok("p", "[")]
-            for i, v in enumerate(val):
-                parts += [tok("str", f'"{v}"')] + ([tok("p", ", ")] if i < len(val) - 1 else [])
-            lines.append(lead + parts + [tok("p", "],")])
-        else:
-            lines.append(lead + [tok("p", "[")])
-            lines += [[tok("p", "    "), tok("str", f'"{v}"'), tok("p", ",")] for v in val]
-            lines.append([tok("p", "  ],")])
-    lines.append([tok("p", "};")])
+def c_about(avatar=None):
+    chat = CFG["chat"]
+    W, pad, fs, lh = 840, 28, 13.5, 19
+    maxw = 580  # widest bubble
+    chars = int((maxw - 32) / (fs * 0.49))
+    css = (".pop{opacity:0;transform-box:fill-box;animation:pop .45s cubic-bezier(.2,1.3,.4,1) forwards}"
+           ".pl{transform-origin:left bottom}.pr{transform-origin:right bottom}"
+           "@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}"
+           ".typing{opacity:0;animation:typing 1s ease both}"
+           "@keyframes typing{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}"
+           ".dot{animation:bounce .9s ease-in-out infinite}"
+           "@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}")
+    defs = '<clipPath id="av"><circle cx="46" cy="38" r="18"/></clipPath>'
 
-    W, lh, top = 840, 23, 74
-    H = top + len(lines) * lh + 10
-    b = [f'<path d="M1 17a16 16 0 0 1 16-16h{W - 34}a16 16 0 0 1 16 16v23H1z" fill="{T["panel"]}"/>'
-         f'<line x1="1" y1="40" x2="{W - 1}" y2="40" stroke="{T["line"]}"/>']
-    for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
-        b.append(f'<circle cx="{24 + i * 18}" cy="21" r="5.5" fill="{c}"/>')
-    b.append(t(W / 2, 25, a["file"], 12, T["muted"], None, "mono", "middle"))
-    for i, parts in enumerate(lines):
-        y = top + i * lh
-        delay = .2 + i * .07
-        b.append(t(44, y, str(i + 1), 13, T["dim"], None, "mono fade", "end", delay))
-        b.append(t(60, y, "".join(parts), 14, None, None, "mono fade", delay=delay, raw=True,
-                   extra='xml:space="preserve"'))
-    y = top + (len(lines) - 1) * lh
-    b.append(f'<rect class="blink" x="{60 + 2 * 8.4 + 6:g}" y="{y - 13}" width="8" height="17" fill="{T["a2"]}"/>')
-    return card(W, H, "About me, written as code", "".join(b))
+    # header bar: avatar, name, status, label
+    b = [f'<path d="M1 17a16 16 0 0 1 16-16h{W - 34}a16 16 0 0 1 16 16v59H1z" fill="{T["panel"]}"/>',
+         f'<line x1="1" y1="76" x2="{W - 1}" y2="76" stroke="{T["line"]}"/>',
+         f'<circle cx="46" cy="38" r="19.5" fill="none" stroke="url(#g)" stroke-width="1.5"/>']
+    if avatar:
+        b.append(f'<image href="{avatar}" x="28" y="20" width="36" height="36" clip-path="url(#av)" '
+                 f'preserveAspectRatio="xMidYMid slice"/>')
+    else:
+        b.append(f'<circle cx="46" cy="38" r="18" fill="{T["bg"]}"/>'
+                 + t(46, 43, CFG["monogram"], 13, "url(#g)", 800, "mono", "middle"))
+    b.append(f'<circle cx="59" cy="51" r="5" fill="{T["a4"]}" stroke="{T["panel"]}" stroke-width="2"/>'
+             f'<circle class="pulse" cx="59" cy="51" r="4" fill="{T["a4"]}"/>')
+    b.append(t(76, 35, CFG["name"], 15, T["text"], 700))
+    b.append(t(76, 54, chat["status"], 11.5, T["a4"], None, "mono"))
+    b.append(t(W - pad, 42, "ABOUT ME", 11, T["dim"], 600, "mono", "end", spacing=2))
+
+    y, clock = 100, .4
+    for q, a in chat["messages"]:
+        # question, left, grey bubble
+        lines = wrap(q, chars)
+        w = max(len(s) for s in lines) * fs * 0.49 + 32
+        h = len(lines) * lh + 18
+        b.append(bubble(pad, y, w, h, lines, "left", T["panel"], T["text"], clock))
+        y += h + 14
+        clock += .6
+        # typing indicator where the reply will appear, then the reply
+        lines = wrap(a, chars)
+        w = max(len(s) for s in lines) * fs * 0.49 + 32
+        h = len(lines) * lh + 18
+        tx = W - pad - 62
+        b.append(f'<g class="typing" {d(clock)}><rect x="{tx}" y="{y}" width="62" height="34" rx="17" '
+                 f'fill="{T["panel"]}"/>'
+                 + "".join(f'<circle class="dot" cx="{tx + 19 + k * 12}" cy="{y + 17}" r="3.5" fill="{T["muted"]}" '
+                           f'style="animation-delay:{k * .15:.2f}s"/>' for k in range(3))
+                 + "</g>")
+        clock += .9
+        b.append(bubble(W - pad - w, y, w, h, lines, "right", "url(#g)", T["bg"], clock))
+        y += h + 22
+        clock += .5
+    return card(W, y + 4, "About me — a quick chat", "".join(b), css, defs)
+
+
+def bubble(x, y, w, h, lines, side, fill, ink, delay):
+    """Chat bubble with a small tail on the bottom corner facing its sender."""
+    r = min(17, h / 2)
+    if side == "left":
+        tail = f'<path d="M{x + 2} {y + h - 12} Q{x + 2} {y + h + 2} {x - 7} {y + h + 4} Q{x + 8} {y + h + 3} {x + 16} {y + h - 4}Z" fill="{fill}"/>'
+    else:
+        xr = x + w
+        tail = f'<path d="M{xr - 2} {y + h - 12} Q{xr - 2} {y + h + 2} {xr + 7} {y + h + 4} Q{xr - 8} {y + h + 3} {xr - 16} {y + h - 4}Z" fill="{fill}"/>'
+    txt = "".join(t(x + 16, y + 22 + i * 19, s, 13.5, ink, 600) for i, s in enumerate(lines))
+    cls = "pl" if side == "left" else "pr"
+    tail = tail.replace("url(#g)", T["a2"])  # solid tail; the gradient ends in a2 on the right
+    return (f'<g class="pop {cls}" {d(delay)}>{tail}'
+            f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{r}" fill="{fill}"/>{txt}</g>')
 
 
 def c_stack():
@@ -670,22 +721,17 @@ def c_footer(stamp):
     b = [f'<g clip-path="url(#clip)">'
          f'<g transform="translate(0 0)"><path class="w2" d="{wave(112, 8, 280)}" fill="{T["a2"]}" fill-opacity=".10"/></g>'
          f'<path class="w1" d="{wave(118, 10, 210)}" fill="{T["a1"]}" fill-opacity=".16"/></g>',
-         t(W / 2, 54, CFG["footer"], 19, "url(#g)", 700, "rise", "middle"),
-         t(W / 2, 82, f"cards refreshed {stamp} · drawn by profile/render.py", 11, T["dim"], None,
-           "mono fade", "middle", .4)]
+         t(W / 2, 64, CFG["footer"], 19, "url(#g)", 700, "rise", "middle")]
     return card(W, H, "Thanks for stopping by", "".join(b), css)
 
 
 # ---------------------------------------------------------------- readme
 def readme(projects, contacts):
-    login = CFG["login"]
     img = lambda f, alt, w="100%": f'<img src="./profile/cards/{f}" width="{w}" alt="{e(alt)}"/>'
     out = [
         "<!-- Generated by profile/render.py — edit profile/config.json instead of this file. -->",
         f'<p align="center">{img("01-header.svg", CFG["name"] + " — " + CFG["roles"][0])}</p>',
-        f'<p align="center"><img src="https://komarev.com/ghpvc/?username={login}&label=PROFILE%20VIEWS'
-        f'&color=c084fc&style=flat-square" alt="profile views"/></p>',
-        f'<p align="center">{img("02-about.svg", "About me, written as code")}</p>',
+        f'<p align="center">{img("02-about.svg", "About me — a quick chat")}</p>',
         f'<p align="center">{img("03-stack.svg", "Tech stack")}</p>',
         f'<p align="center">{img("04-stats.svg", "GitHub stats", "49%")} '
         f'{img("04-languages.svg", "Most used languages", "49%")}</p>',
@@ -721,7 +767,7 @@ def main():
 
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     files = {
-        "01-header.svg": c_header(), "02-about.svg": c_about(), "03-stack.svg": c_stack(),
+        "01-header.svg": c_header(), "02-about.svg": c_about(None if is_demo else fetch_avatar(CFG["login"])), "03-stack.svg": c_stack(),
         "04-stats.svg": c_stats(data), "04-languages.svg": c_langs(data),
         "05-streak.svg": c_streak(data), "06-contributions.svg": c_contrib(data),
         "07-activity.svg": c_activity(data), "99-footer.svg": c_footer(stamp),
