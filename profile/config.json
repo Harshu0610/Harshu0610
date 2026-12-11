@@ -19,15 +19,15 @@
     "messages": [
       [
         "Hey! Who's this?",
-        "Hi, I'm Harshithaa — a full-stack & backend developer from Coimbatore."
+        "Hi, I'm Harshithaa — a software developer from Coimbatore."
+      ],
+      [
+        "Where did you study?",
+        "B.Tech in Computer Science & Engineering at Amrita School of Computing."
       ],
       [
         "What do you build?",
-        "Scalable REST APIs, web & mobile apps, and ML systems like deepfake detection."
-      ],
-      [
-        "Your go-to stack?",
-        "Node.js · .NET · React · React Native · MongoDB · PostgreSQL"
+        "Scalable REST APIs, web & mobile apps, and ML systems."
       ],
       [
         "Where have you worked?",
