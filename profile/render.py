@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import sys
 import urllib.request
 from html import escape
@@ -179,6 +180,40 @@ LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2,
           "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 
 
+def scrape_calendar(login):
+    """Read the public contribution graph exactly as github.com shows it on the profile.
+
+    The workflow's GITHUB_TOKEN only sees part of a user's activity through the API,
+    so the public graph is the source of truth for the calendar, streaks and activity.
+    """
+    req = urllib.request.Request(f"https://github.com/users/{login}/contributions",
+                                 headers={"User-Agent": "profile-cards"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        html = r.read().decode("utf-8")
+    cells = {}
+    for tag in re.findall(r"<td[^>]*ContributionCalendar-day[^>]*>", html):
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+        if "data-date" in a and "id" in a:
+            cells[a["id"]] = [a["data-date"], 0, int(a.get("data-level", 0))]
+    for fid, txt in re.findall(r'<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)</tool-tip>', html):
+        m = re.match(r"\s*([\d,]+) contribution", txt)
+        if fid in cells and m:
+            cells[fid][1] = int(m.group(1).replace(",", ""))
+    if len(cells) < 300:
+        raise ValueError(f"only found {len(cells)} days")
+    weeks, week = [], []
+    for iso, count, level in sorted(cells.values()):
+        wd = (dt.date.fromisoformat(iso).weekday() + 1) % 7  # Sunday = 0
+        if week and wd == 0:
+            weeks.append(week)
+            week = []
+        week.append((iso, count, level, wd))
+    weeks.append(week)
+    m = re.search(r"([\d,]+)\s+contributions?\s+in the last year", re.sub(r"\s+", " ", html))
+    total = int(m.group(1).replace(",", "")) if m else sum(d[1] for w in weeks for d in w)
+    return weeks, total
+
+
 def fetch(login, token):
     req = urllib.request.Request(
         "https://api.github.com/graphql",
@@ -202,16 +237,20 @@ def fetch(login, token):
             sizes[name] = sizes.get(name, 0) + edge["size"]
             colors[name] = edge["node"]["color"] or T["muted"]
     cc = u["contributionsCollection"]
-    weeks = [[(x["date"], x["contributionCount"], LEVELS[x["contributionLevel"]], x["weekday"])
-              for x in w["contributionDays"]] for w in cc["contributionCalendar"]["weeks"]]
+    try:
+        weeks, total = scrape_calendar(login)
+    except Exception as err:  # page layout changed: fall back to the (partial) API calendar
+        print(f"warning: could not read the public contribution graph ({err}); using the API", file=sys.stderr)
+        weeks = [[(x["date"], x["contributionCount"], LEVELS[x["contributionLevel"]], x["weekday"])
+                  for x in w["contributionDays"]] for w in cc["contributionCalendar"]["weeks"]]
+        total = cc["contributionCalendar"]["totalContributions"]
     return {
         "stars": sum(n["stargazerCount"] for n in repos["nodes"]),
-        "commits": cc["totalCommitContributions"],
         "prs": u["pullRequests"]["totalCount"],
         "issues": u["issues"]["totalCount"],
         "repos": repos["totalCount"],
         "followers": u["followers"]["totalCount"],
-        "total": cc["contributionCalendar"]["totalContributions"],
+        "total": total,
         "langs": langs_from(sizes, colors),
         "weeks": weeks,
         "projects": pick_projects(u["pinnedItems"]["nodes"], repos["nodes"]),
@@ -433,7 +472,7 @@ def c_stack():
 
 def c_stats(data):
     W, H = 415, 214
-    rows = [("stars earned", data["stars"]), ("commits · past yr", data["commits"]),
+    rows = [("stars earned", data["stars"]), ("contributions · 1 yr", data["total"]),
             ("pull requests", data["prs"]), ("issues opened", data["issues"]),
             ("public repos", data["repos"]), ("followers", data["followers"])]
     b = [heading(28, 40, "github stats")]
