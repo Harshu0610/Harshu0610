@@ -1,0 +1,168 @@
+{
+  "login": "Harshu0610",
+  "name": "Harshithaa N",
+  "greeting": "HELLO, WORLD — I'M",
+  "roles": [
+    "full-stack developer",
+    "backend engineer · Node.js & .NET",
+    "React & React Native builder",
+    "ML & computer-vision enthusiast"
+  ],
+  "meta": [
+    "Coimbatore, India",
+    "B.Tech CSE · Amrita '26",
+    "MERN · .NET · ML"
+  ],
+  "monogram": "HN",
+  "about": {
+    "file": "about-me.ts",
+    "comment": "// the short version of my resume",
+    "var": "harshithaa",
+    "fields": [
+      [
+        "role",
+        "Full-Stack & Backend Developer"
+      ],
+      [
+        "basedIn",
+        "Coimbatore, India"
+      ],
+      [
+        "education",
+        "B.Tech CSE · Amrita Vishwa Vidyapeetham · 2026"
+      ],
+      [
+        "experience",
+        [
+          "Software Developer · Home Ideas Technologies (Jul–Oct 2026)",
+          "Backend Dev Intern · JuzGoDigital (Mar–Jun 2026)"
+        ]
+      ],
+      [
+        "buildsWith",
+        [
+          "Node.js",
+          ".NET",
+          "React",
+          "React Native"
+        ]
+      ],
+      [
+        "dataLayer",
+        [
+          "MongoDB",
+          "PostgreSQL",
+          "MSSQL",
+          "DynamoDB"
+        ]
+      ],
+      [
+        "goodAt",
+        [
+          "REST APIs",
+          "stored procedures",
+          "system architecture"
+        ]
+      ],
+      [
+        "exploring",
+        [
+          "deep learning",
+          "computer vision",
+          "GenAI"
+        ]
+      ],
+      [
+        "certified",
+        [
+          "Front End Development · Simplilearn",
+          "Responsive Web Design · freeCodeCamp",
+          "Introduction to Generative AI · Google Cloud"
+        ]
+      ]
+    ]
+  },
+  "stack": [
+    {
+      "label": "languages",
+      "items": [
+        "Python",
+        "JavaScript",
+        "C#",
+        "C++",
+        "SQL",
+        "HTML5",
+        "CSS3"
+      ]
+    },
+    {
+      "label": "frontend",
+      "items": [
+        "React",
+        "React Native",
+        "Bootstrap",
+        "Figma"
+      ]
+    },
+    {
+      "label": "backend",
+      "items": [
+        "Node.js",
+        "Express.js",
+        "Fastify",
+        ".NET Core",
+        "REST APIs",
+        "Swagger",
+        "RBAC & API keys"
+      ]
+    },
+    {
+      "label": "databases",
+      "items": [
+        "MongoDB",
+        "PostgreSQL",
+        "MSSQL",
+        "DynamoDB",
+        "Stored Procedures"
+      ]
+    },
+    {
+      "label": "ml / ai",
+      "items": [
+        "OpenCV",
+        "Pandas",
+        "CNNs",
+        "Deep Learning",
+        "Generative AI"
+      ]
+    },
+    {
+      "label": "tooling",
+      "items": [
+        "Git",
+        "Docker",
+        "Jira",
+        "Jenkins",
+        "VS Code",
+        "Jupyter"
+      ]
+    }
+  ],
+  "exclude_languages": [],
+  "contacts": [
+    {
+      "label": "Email",
+      "value": "nharshithaa38@gmail.com",
+      "url": "mailto:nharshithaa38@gmail.com",
+      "glyph": "@"
+    }
+  ],
+  "footer": "Thanks for stopping by — let's build something together.",
+  "project_count": 4,
+  "project_fallback_desc": {
+    "DriverDrowsinessDetection": "Real-time CNN that tracks a driver's eye state and fires sound and visual alerts before fatigue becomes an accident.",
+    "Intelligent_Traffic_Management": "MERN web app for real-time traffic data: vehicle counts and congestion analytics, with Jenkins CI.",
+    "sentinel-reverse-proxy": "A reverse proxy written in JavaScript.",
+    "reverse_proxy_nginx": "Reverse-proxy setup with nginx."
+  }
+}
