@@ -2,17 +2,17 @@
 
 <p align="center"><img src="./profile/cards/01-header.336a7a62.svg" width="100%" alt="Harshithaa N — full-stack developer"/></p>
 
-<p align="center"><img src="./profile/cards/02-about.60f505ef.svg" width="100%" alt="About me — a quick chat"/></p>
+<p align="center"><img src="./profile/cards/02-about.64077fab.svg" width="100%" alt="About me — a quick chat"/></p>
 
 <p align="center"><img src="./profile/cards/03-stack.6b3e12ea.svg" width="100%" alt="Tech stack"/></p>
 
-<p align="center"><img src="./profile/cards/04-stats.290d86d1.svg" width="49%" alt="GitHub stats"/> <img src="./profile/cards/04-languages.0a261e6f.svg" width="49%" alt="Most used languages"/></p>
+<p align="center"><img src="./profile/cards/04-stats.290d86d1.svg" width="49%" alt="GitHub stats"/> <img src="./profile/cards/04-languages.680901ae.svg" width="49%" alt="Most used languages"/></p>
 
-<p align="center"><img src="./profile/cards/05-streak.6ee530bd.svg" width="100%" alt="Contribution streak"/></p>
+<p align="center"><img src="./profile/cards/05-streak.18a9c56e.svg" width="100%" alt="Contribution streak"/></p>
 
-<p align="center"><img src="./profile/cards/06-contributions.d979dd6f.svg" width="100%" alt="Contribution graph"/></p>
+<p align="center"><img src="./profile/cards/06-contributions.1fc1e959.svg" width="100%" alt="Contribution graph"/></p>
 
-<p align="center"><img src="./profile/cards/07-activity.2e7f5197.svg" width="100%" alt="Activity over the last 60 days"/></p>
+<p align="center"><img src="./profile/cards/07-activity.71711157.svg" width="100%" alt="Activity over the last 60 days"/></p>
 
 <p align="center"><a href="https://github.com/Harshu0610/sentinel-reverse-proxy"><img src="./profile/cards/11-project-1.7df05772.svg" width="49%" alt="sentinel-reverse-proxy"/></a> <a href="https://github.com/Harshu0610/DriverDrowsinessDetection"><img src="./profile/cards/11-project-2.9f86dd7d.svg" width="49%" alt="DriverDrowsinessDetection"/></a></p>
 
