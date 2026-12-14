@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="196" viewBox="0 0 840 196" role="img" aria-labelledby="title"><title id="title">Contribution streak</title><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><clipPath id="clip"><rect width="840" height="196" rx="16"/></clipPath></defs><style>
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#e8ebf7}
+.mono{font-family:'Cascadia Code','JetBrains Mono',Consolas,'SF Mono',Menlo,monospace}
+.fade{opacity:0;animation:fade .7s ease-out forwards}
+.rise{opacity:0;animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+.grow{transform:scaleX(0);transform-box:fill-box;transform-origin:left center;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .3s forwards}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s ease-out .3s forwards}
+.blink{animation:blink 1.1s steps(1) infinite}
+.spin{animation:spin 26s linear infinite}
+.spinr{animation:spin 40s linear infinite reverse}
+.float{animation:float 10s ease-in-out infinite alternate}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-in-out infinite}
+@keyframes fade{to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes grow{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{to{transform:translate(36px,-14px)}}
+@keyframes pulse{50%{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@keyframes ring{to{stroke-dashoffset:1.000}}.ring{stroke-dasharray:1;stroke-dashoffset:1;animation:ring 1.8s cubic-bezier(.2,.8,.2,1) .3s forwards}</style><rect x=".5" y=".5" width="839" height="195" rx="16" fill="#0b1020" stroke="#24305c"/><line x1="280" y1="40" x2="280" y2="156" stroke="#24305c"/><line x1="560" y1="40" x2="560" y2="156" stroke="#24305c"/><g class="rise" style="animation-delay:0.10s"><text x="140" y="96" font-size="38" font-weight="800" text-anchor="middle" style="fill:#22d3ee">1,196</text><text x="140" y="128" font-size="11.5" font-weight="600" text-anchor="middle" letter-spacing="2" class="mono" style="fill:#e8ebf7">CONTRIBUTIONS</text><text x="140" y="150" font-size="12" text-anchor="middle" class="mono" style="fill:#8f98c2">Dec 14, 2025 – Dec 14, 2026</text></g><g class="rise" style="animation-delay:0.30s"><text x="700" y="96" font-size="38" font-weight="800" text-anchor="middle" style="fill:#f472b6">5</text><text x="700" y="128" font-size="11.5" font-weight="600" text-anchor="middle" letter-spacing="2" class="mono" style="fill:#e8ebf7">LONGEST STREAK</text><text x="700" y="150" font-size="12" text-anchor="middle" class="mono" style="fill:#8f98c2">Oct 12 – Oct 16</text></g><g class="fade" style="animation-delay:0.20s"><circle cx="420" cy="80" r="46" fill="none" stroke="#121a36" stroke-width="8"/><circle class="ring" cx="420" cy="80" r="46" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round" pathLength="1" transform="rotate(-90 420 80)"/><text x="420" y="93" font-size="36" font-weight="800" text-anchor="middle" style="fill:#e8ebf7">0</text></g><text x="420" y="156" font-size="11.5" font-weight="600" text-anchor="middle" letter-spacing="2" class="mono fade" style="fill:#e8ebf7;animation-delay:0.50s">CURRENT STREAK</text><text x="420" y="176" font-size="12" text-anchor="middle" class="mono fade" style="fill:#8f98c2;animation-delay:0.60s">—</text></svg>
