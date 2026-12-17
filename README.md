@@ -6,7 +6,7 @@
 
 <p align="center"><img src="./profile/cards/03-stack.6b3e12ea.svg" width="100%" alt="Tech stack"/></p>
 
-<p align="center"><img src="./profile/cards/04-stats.290d86d1.svg" width="49%" alt="GitHub stats"/> <img src="./profile/cards/04-languages.680901ae.svg" width="49%" alt="Most used languages"/></p>
+<p align="center"><img src="./profile/cards/04-stats.fc6212dc.svg" width="49%" alt="GitHub stats"/> <img src="./profile/cards/04-languages.680901ae.svg" width="49%" alt="Most used languages"/></p>
 
 <p align="center"><img src="./profile/cards/05-streak.6241dc25.svg" width="100%" alt="Contribution streak"/></p>
 
