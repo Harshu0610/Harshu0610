@@ -8,11 +8,11 @@
 
 <p align="center"><img src="./profile/cards/04-stats.bac0174d.svg" width="49%" alt="GitHub stats"/> <img src="./profile/cards/04-languages.680901ae.svg" width="49%" alt="Most used languages"/></p>
 
-<p align="center"><img src="./profile/cards/05-streak.4305780a.svg" width="100%" alt="Contribution streak"/></p>
+<p align="center"><img src="./profile/cards/05-streak.cf90558d.svg" width="100%" alt="Contribution streak"/></p>
 
-<p align="center"><img src="./profile/cards/06-contributions.0e336b59.svg" width="100%" alt="Contribution graph"/></p>
+<p align="center"><img src="./profile/cards/06-contributions.cf54e917.svg" width="100%" alt="Contribution graph"/></p>
 
-<p align="center"><img src="./profile/cards/07-activity.b3860306.svg" width="100%" alt="Activity over the last 60 days"/></p>
+<p align="center"><img src="./profile/cards/07-activity.fcea6102.svg" width="100%" alt="Activity over the last 60 days"/></p>
 
 <p align="center"><a href="https://github.com/Harshu0610/sentinel-reverse-proxy"><img src="./profile/cards/11-project-1.7df05772.svg" width="49%" alt="sentinel-reverse-proxy"/></a> <a href="https://github.com/Harshu0610/DriverDrowsinessDetection"><img src="./profile/cards/11-project-2.9f86dd7d.svg" width="49%" alt="DriverDrowsinessDetection"/></a></p>
 
